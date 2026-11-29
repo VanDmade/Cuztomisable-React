@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { userAgentVersion } from '../utils/appVersion';
 import * as SecureStore from 'expo-secure-store';
 import { getConfig } from '../providers/ConfigProvider';
 
@@ -35,7 +36,7 @@ export async function postMultipart(path: string, fd: FormData): Promise<any> {
         xhr.open('POST', url);
         xhr.setRequestHeader('Accept', 'application/json');
         xhr.setRequestHeader('X-App-Platform', 'mobile');
-        xhr.setRequestHeader('User-Agent', `${appName}/${version} (${deviceType})`);
+        xhr.setRequestHeader('User-Agent', `${appName}/${userAgentVersion(version)} (${deviceType})`);
         if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
         xhr.onload = () => {

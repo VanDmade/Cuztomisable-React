@@ -5,14 +5,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Dimensions,
     FlatList,
+    Image,
     NativeScrollEvent,
     NativeSyntheticEvent,
     StyleSheet,
+    Text,
     View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components';
 import { Slide as OnboardingSlide } from '../../components/onboarding/Slide';
+import { useAuth } from '../../contexts/AuthContext';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useConfig } from '../../providers/ConfigProvider';
 import { useTheme } from '../../providers/ThemeProvider';
@@ -36,7 +40,9 @@ export default function OnboardingScreen() {
     const { markComplete } = useOnboarding();
 
     const config = useConfig();
+    const { signedIn } = useAuth();
     const { image, color } = useTheme();
+    const insets = useSafeAreaInsets();
     const isDark = color.background === '#121212';
 
     const slides: Slide[] = useMemo(() => {
@@ -76,7 +82,9 @@ export default function OnboardingScreen() {
         } catch {
             // ignore storage errors
         }
-        router.replace('/(auth)/login');
+        // Home if they're signed in (the intro can be seen again from Settings), otherwise to log in. Not '/', which
+        // is this screen's own address too - route groups don't show in it - so it went nowhere.
+        router.replace(signedIn ? config.homeRoute : '/(auth)/login');
     };
 
     const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -124,6 +132,11 @@ export default function OnboardingScreen() {
 
     return (
         <View style={[styles.screen, { backgroundColor: color.background }]}> 
+            {/* The app's logo and name, top left on every slide - stays put while they swipe */}
+            <View style={[styles.brand, { paddingTop: insets.top + 12 }]} accessibilityRole="header">
+                {!!image.logo && <Image source={image.logo} style={styles.brandLogo} resizeMode="contain" />}
+                <Text style={[styles.brandName, { color: color.text }]}>{config.appName}</Text>
+            </View>
             <FlatList
                 ref={listRef}
                 data={slides}
@@ -179,6 +192,22 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
+    },
+    brand: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingHorizontal: 20,
+        paddingBottom: 4,
+    },
+    brandLogo: {
+        width: 34,
+        height: 34,
+    },
+    brandName: {
+        fontSize: 20,
+        fontWeight: '800',
+        letterSpacing: 0.3,
     },
     dotsRow: {
         flexDirection: 'row',

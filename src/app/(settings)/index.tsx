@@ -1,7 +1,7 @@
 // src/app/(settings)/index.tsx
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FormScreen, ListItem, ListTitle } from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
@@ -12,6 +12,7 @@ import { useNavigateTo } from '../../hooks/useNavigateTo';
 import { useConfig } from '../../providers/ConfigProvider';
 import { useTheme } from '../../providers/ThemeProvider';
 import { imageDefault as themeImages } from '../../theme/images';
+import { appVersionWithBuild } from '../../utils/appVersion';
 
 export default function SettingsScreen({ profileImageSource }: { profileImageSource?: any }) {
     const theme = useTheme();
@@ -84,10 +85,13 @@ export default function SettingsScreen({ profileImageSource }: { profileImageSou
                         <ListItem key={item.href} title={item.title} subtitle={item.subtitle} onPress={() => navigateTo(item.href)} />
                     ))}
                     <ListItem title="Appearance" subtitle={theme.mode.charAt(0).toUpperCase() + theme.mode.slice(1)} onPress={() => navigateTo('/(settings)/appearance')} />
-                    <ListItem title="Rate this App" />
+                    {/* Only with somewhere to rate it (config.rateUrl) */}
+                    {!!config.rateUrl && (
+                        <ListItem title="Rate this App" onPress={() => Linking.openURL(config.rateUrl as string).catch(() => {})} />
+                    )}
                     <ListItem title="Privacy Policy" subtitle={`Last Updated: ${config.privacyPolicyLastUpdated}`} onPress={() => navigateTo('/(settings)/privacy')} />
                     <ListItem title={`About ${config.appName}`} onPress={() => navigateTo('/(settings)/about')} />
-                    <ListItem title={`Version: ${config.version ?? '1.0.0'}`} />
+                    <ListItem title={`Version: ${appVersionWithBuild(config.version)}`} />
 
                     <ListTitle title="Account Actions"></ListTitle>
                     <ListItem title="Logout" onPress={handleLogout} danger />

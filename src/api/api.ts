@@ -1,4 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
+import { userAgentVersion } from '../utils/appVersion';
 import { Platform } from 'react-native';
 import { getConfig } from '../providers/ConfigProvider'; // 👈 add this
 import { attachInterceptors } from './interceptors';
@@ -17,7 +18,8 @@ export function getApi(): AxiosInstance {
         timeout: config.requestTimeoutMs,
         headers: {
             'X-App-Platform': 'mobile',
-            'User-Agent': `${config.appName}/${config.version} (${DEVICE_TYPE})`,
+            // "PRQuest/v1.0.0 (Android)" - the backend turns away a mobile request without it
+            'User-Agent': `${config.appName}/${userAgentVersion(config.version)} (${DEVICE_TYPE})`,
             Accept: 'application/json',
         },
     });

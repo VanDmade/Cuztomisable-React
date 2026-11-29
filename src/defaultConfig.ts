@@ -6,7 +6,10 @@ export const defaultConfig = {
     // Layout/spacing base value for theme
     base: 8,
     appName: 'Cuztomisable',
-    version: 'v1.0.0',
+    // Shown in Settings - null reads the app's own version (and build number) from its Expo config
+    version: null as string | null,
+    // Where "Rate this App" in Settings goes (the store listing) - the row's hidden without one
+    rateUrl: null as string | null,
     locale: 'en-US',
     defaultTheme: 'light' as ThemeMode,
     supportEmail: 'michaelvanderwerkerllc@gmail.com',

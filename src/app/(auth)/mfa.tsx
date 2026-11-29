@@ -11,7 +11,12 @@ import { useCountdown } from '../../hooks/useCountdown';
 import { useConfig } from '../../providers/ConfigProvider';
 import { useTheme } from '../../providers/ThemeProvider';
 
-type Channel = 'email' | 'sms';
+// The server's names for where the code goes (SendRequest: email, phone - or resend, the same place again)
+type Channel = 'email' | 'phone';
+
+// How long before the code can be sent again - the server's login.multi_factor_authentication.resend_after; asking
+// sooner is turned down
+const RESEND_AFTER_SECONDS = 60;
 
 export default function MfaScreen() {
     const theme = useTheme();
@@ -20,13 +25,15 @@ export default function MfaScreen() {
     const { verifyMfaToken, sendMfaCode, finalizeMfa } = useAuth();
     const { busy, errors, runAction, setErrors } = useAsyncAction();
     const { showMessage } = useMessage();
-    const { isDone, reset } = useCountdown(30);
+    const { isDone, reset } = useCountdown(RESEND_AFTER_SECONDS);
     const { token } = useLocalSearchParams<{ token: string }>();
     const [channel, setChannel] = useState<Channel>('email');
     const [code, setCode] = useState('');
     const [email, setEmail] = useState<string | null>(null);
     const [phone, setPhone] = useState<string | null>(null);
     const [sent, setSent] = useState(false);
+    // The sign-in link's no good (expired, or already used) - why, and a way back to log in
+    const [failed, setFailed] = useState<string | null>(null);
 
     useEffect(() => {
         if (!token) {
@@ -43,21 +50,41 @@ export default function MfaScreen() {
                     return;
                 }
 
-                if (data.email == null || data.phone == null) {
-                    setSent(true);
-                    showMessage(
-                        `The code was sent to ${data.phone ?? data.email}.`,
-                        'success'
-                    );
-                }
-
                 setEmail(data.email);
                 setPhone(data.phone);
+
+                // Already sent (an earlier try) - straight to typing it in
+                if (data.sent) {
+                    setSent(true);
+                    return;
+                }
+
+                // Only one place it can go - send it there straight away rather than ask (it used to say it had been
+                // sent without ever sending it)
+                if (data.email == null || data.phone == null) {
+                    const only: Channel = data.phone != null ? 'phone' : 'email';
+                    setChannel(only);
+                    try {
+                        const sentData = await sendMfaCode(token, only);
+                        if (mounted) {
+                            showMessage(sentData.message ?? `The code was sent to ${data.phone ?? data.email}.`, 'success');
+                        }
+                    } catch (sendError: any) {
+                        // Sent a moment ago, most likely - the code box still lets them type it in, or resend in a bit
+                        if (mounted) {
+                            showMessage(sendError?.message ?? "Couldn't send the code", 'danger');
+                        }
+                    }
+                    if (mounted) {
+                        setSent(true);
+                        reset();
+                    }
+                }
             } catch (err: any) {
                 if (!mounted) {
                     return;
                 }
-                showMessage(err?.message ?? 'Invalid or expired token', 'danger');
+                setFailed(err?.message ?? 'This sign-in has expired - please log in again.');
             }
         };
 
@@ -75,13 +102,33 @@ export default function MfaScreen() {
             router.replace(config.homeRoute);
         });
     };
+    // The first send, to the place they picked
     const onSend = async () => {
         return runAction(async () => {
-            setSent(true);
             const data = await sendMfaCode(token, channel);
+            setSent(true);
             showMessage(data.message, 'success');
             reset();
         });
+    };
+
+    // Sending it again, to the same place - a message either way, never an error under the code box (it isn't
+    // about the code they typed)
+    const [resending, setResending] = useState(false);
+    const onResend = async () => {
+        if (resending) {
+            return;
+        }
+        setResending(true);
+        try {
+            const data = await sendMfaCode(token, 'resend');
+            showMessage(data.message, 'success');
+            reset();
+        } catch (err: any) {
+            showMessage(err?.message ?? "Couldn't send the code again", 'danger');
+        } finally {
+            setResending(false);
+        }
     };
 
     return (
@@ -94,7 +141,16 @@ export default function MfaScreen() {
                         subtitle="Where should the code to be sent."
                         logoSource={theme.image.logo}
                     />
-                    {!sent ? (
+                    {failed ? (
+                        // Nothing to send or check - back to log in for a fresh code
+                        <>
+                            <Text style={[theme.typography.variants.muted, theme.utils.mtlg, { textAlign: 'center' }]}>{failed}</Text>
+                            <Button
+                                title="Back to login"
+                                onPress={() => router.replace('/(auth)/login')}
+                                containerStyle={theme.utils.mtmd} />
+                        </>
+                    ) : !sent ? (
                         <>
                             <View style={[theme.utils.mtlg, theme.utils.widthFull]}>
                                 {email && (
@@ -108,8 +164,8 @@ export default function MfaScreen() {
                                 {phone && (
                                     <FormCheckbox
                                         label={phone}
-                                        value={channel === 'sms'}
-                                        onValueChange={() => setChannel('sms')}
+                                        value={channel === 'phone'}
+                                        onValueChange={() => setChannel('phone')}
                                         disabled={busy}
                                         fullWidthPressable />
                                 )}
@@ -117,7 +173,7 @@ export default function MfaScreen() {
                             <Button
                                 title="Send Code"
                                 onPress={onSend}
-                                disabled={busy}
+                                disabled={busy || (!email && !phone)}
                                 containerStyle={theme.utils.mtmd} />
                         </>
                     ) : (
@@ -140,12 +196,12 @@ export default function MfaScreen() {
                                 disabled={busy || code.trim().length < 4}
                                 containerStyle={theme.utils.mtmd} />
                             {isDone && (
-                                <LinkText onPress={onSend} style={theme.utils.mtmd} muted disabled={busy}>
+                                <LinkText onPress={onResend} style={theme.utils.mtmd} muted disabled={busy || resending}>
                                     Still haven&#39;t received the code?{' '}
                                     <Text
                                         style={[
                                             theme.typography.variants.link,
-                                            busy && theme.typography.variants.muted,
+                                            (busy || resending) && theme.typography.variants.muted,
                                         ]}>Resend</Text>
                                 </LinkText>
                             )}

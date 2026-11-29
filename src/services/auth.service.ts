@@ -27,6 +27,7 @@ export type VerifyMfaTokenResponse = {
     message: string;
     email: string | null;
     phone: string | null;
+    sent: boolean; // the code's already gone out - straight to typing it in
 };
 
 export type SendMfaCodeResponse = {
@@ -95,6 +96,7 @@ export async function verifyMfaToken(token: string): Promise<VerifyMfaTokenRespo
         message: data.message ?? 'Token verified',
         email: data.email ?? null,
         phone: data.phone ?? null,
+        sent: !!data.sent,
     };
 }
 

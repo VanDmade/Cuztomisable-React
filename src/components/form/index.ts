@@ -12,6 +12,7 @@ export { FormMultiEntry } from './MultiEntry';
 export { FormMultiSelect } from './MultiSelect';
 export { Phone } from './Phone';
 export { FormRadio } from './Radio';
+export { FormRange } from './Range';
 export { FormSaveBar } from './SaveBar';
 export { FormScreen, useFormScroll } from './Screen';
 export * from './styles';

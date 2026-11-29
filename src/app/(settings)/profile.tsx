@@ -1,5 +1,5 @@
 // src/app/(settings)/profile.tsx
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, FormInput, FormScreen, ImageUploader, Phone } from '../../components';
@@ -13,7 +13,8 @@ import type { ImageChange } from '../../services/user.service';
 import { imageDefault as themeImages } from '../../theme/images';
 import { buildTimeZoneOptions } from '../../utils/timezones/options';
 
-export default function ProfileScreen({ defaultImageSource }: { defaultImageSource?: any }) {
+// children: an app's own profile settings, shown under the package's fields (above Update) - they save themselves
+export default function ProfileScreen({ defaultImageSource, children }: { defaultImageSource?: any; children?: ReactNode }) {
     const theme = useTheme();
     const { busy, errors, runAction, setErrors } = useAsyncAction();
     const { showMessage } = useMessage();
@@ -105,6 +106,7 @@ export default function ProfileScreen({ defaultImageSource }: { defaultImageSour
                         onSelect={setTimezone}
                         disabled={busy}
                         bordered />
+                    {children}
                     <Button
                         title="Update"
                         onPress={onSubmit}
