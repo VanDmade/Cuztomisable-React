@@ -11,6 +11,7 @@ export type ImageChange = 'none' | 'new' | 'clear';
 
 export type SaveProfileArgs = {
     name: string;
+    username?: string;
     email: string;
     countryCode: string;
     phone: string;
@@ -57,6 +58,7 @@ export async function get(): Promise<GetUserResponse> {
 
 export async function update({
     name,
+    username,
     email,
     countryCode,
     phone,
@@ -66,6 +68,10 @@ export async function update({
 }: SaveProfileArgs): Promise<UpdateProfileResponse> {
     const formData = new FormData();
     formData.append('name', name);
+    // Only when the page has the field - leaving it out keeps the one saved
+    if (username !== undefined) {
+        formData.append('username', username);
+    }
     formData.append('email', email);
     formData.append('timezone', timezone);
     formData.append('country_code', String(countryCode).replace(/\D/g, ''));

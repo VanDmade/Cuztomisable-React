@@ -7,6 +7,7 @@ export type PhoneDTO = {
 export type UserDTO = {
   id: number;
   name: string;
+  username: string | null;
   email: string;
   phone: PhoneDTO;
   mfa: boolean;

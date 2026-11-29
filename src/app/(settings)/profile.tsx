@@ -22,6 +22,7 @@ export default function ProfileScreen({ defaultImageSource, children }: { defaul
     const { user, refreshUser } = useAuth();
 
     const [name, setName] = useState(user?.name ?? '');
+    const [username, setUsername] = useState(user?.username ?? '');
     const [email, setEmail] = useState(user?.email ?? '');
     const [phone, setPhone] = useState(user?.phone ?? { countryCode: 1, number: '' });
     const [image, setImage] = useState<string | null>(user?.image ?? null);
@@ -44,6 +45,7 @@ export default function ProfileScreen({ defaultImageSource, children }: { defaul
         return runAction(async () => {
             const data = await saveProfile({
                 name,
+                username: username.trim(),
                 email,
                 countryCode: String(phone.countryCode),
                 phone: phone.number,
@@ -81,6 +83,16 @@ export default function ProfileScreen({ defaultImageSource, children }: { defaul
                         disabled={busy}
                         onClearError={() => setErrors(prev => ({ ...prev, name: undefined }))}
                         error={errors?.name} />
+                    <FormInput
+                        theme={theme}
+                        placeholder="Username"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        value={username}
+                        onChangeText={setUsername}
+                        disabled={busy}
+                        onClearError={() => setErrors(prev => ({ ...prev, username: undefined }))}
+                        error={errors?.username} />
                     <FormInput
                         theme={theme}
                         placeholder="Email"

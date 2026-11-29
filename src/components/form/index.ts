@@ -14,6 +14,7 @@ export { Phone } from './Phone';
 export { FormRadio } from './Radio';
 export { FormRange } from './Range';
 export { FormSaveBar } from './SaveBar';
+export { FormSlider } from './Slider';
 export { FormScreen, useFormScroll } from './Screen';
 export * from './styles';
 export { FormTabs } from './Tabs';
