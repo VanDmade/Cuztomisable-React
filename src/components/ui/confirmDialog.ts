@@ -12,7 +12,7 @@ export type ConfirmOptions = {
     subtitle?: string;
     message?: string;
     confirmText?: string;
-    cancelText?: string;
+    cancelText?: string | null; // null - no second button
     confirmIntent?: ConfirmIntent;
     onConfirm: () => void;
     onCancel?: () => void;
@@ -35,6 +35,21 @@ function setCurrent(entry: Entry | null) {
 // Shows a dialog - onConfirm or onCancel runs once the user picks (Android Back counts as cancel)
 export function confirmDialog(options: ConfirmOptions): void {
     setCurrent({ id: nextId++, options, controlled: false });
+}
+
+// Just telling them something - the same dialog with one button (OK unless said otherwise), in place of the phone's own
+// alert. onClose runs when it's pressed, or on Android Back.
+export function alertDialog(options: { title?: string; subtitle?: string; message?: string; buttonText?: string; onClose?: () => void }): void {
+    confirmDialog({
+        title: options.title,
+        subtitle: options.subtitle,
+        message: options.message,
+        confirmText: options.buttonText ?? 'OK',
+        cancelText: null,
+        confirmIntent: 'primary',
+        onConfirm: () => options.onClose?.(),
+        onCancel: () => options.onClose?.(),
+    });
 }
 
 // A button (or Back) was pressed on the dialog showing now

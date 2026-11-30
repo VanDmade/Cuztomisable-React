@@ -2,7 +2,7 @@
 // Add exports here as needed
 export { Confirm } from './Confirm';
 export { ConfirmHost } from './ConfirmHost';
-export { confirmDialog } from './confirmDialog';
+export { alertDialog, confirmDialog } from './confirmDialog';
 export type { ConfirmOptions } from './confirmDialog';
 export { GrowIn } from './GrowIn';
 export { KeyboardArea } from './KeyboardArea';

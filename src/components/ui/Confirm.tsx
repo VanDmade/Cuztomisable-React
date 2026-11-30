@@ -88,7 +88,7 @@ type ConfirmCardProps = {
     subtitle?: string;
     message?: string;
     confirmText?: string;
-    cancelText?: string;
+    cancelText?: string | null; // null - just the one button (alertDialog())
     confirmIntent?: ConfirmIntent;
     onConfirm: () => void;
     onCancel: () => void;
@@ -139,12 +139,14 @@ export function ConfirmCard({
                     onPress={onConfirm}
                 />
 
-                <Button
-                    title={cancelText}
-                    intent="secondary"
-                    fullWidth
-                    onPress={onCancel}
-                />
+                {cancelText !== null && (
+                    <Button
+                        title={cancelText}
+                        intent="secondary"
+                        fullWidth
+                        onPress={onCancel}
+                    />
+                )}
             </View>
         </View>
     );
