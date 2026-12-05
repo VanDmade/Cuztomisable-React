@@ -73,7 +73,7 @@ export const ImageUploader: React.FC<Props> = ({
         }
 
         if (Array.isArray(value)) {
-            return value.map((uri, i) => ({
+            return (value as string[]).map((uri, i) => ({
                 id: i,
                 uri,
             }));

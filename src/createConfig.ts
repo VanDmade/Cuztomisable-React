@@ -1,3 +1,4 @@
+/// <reference path="./lodash-merge.d.ts" />
 import merge from 'lodash.merge';
 import { defaultConfig } from './defaultConfig';
 

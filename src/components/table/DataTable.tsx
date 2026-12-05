@@ -76,7 +76,16 @@ function RowsFrame({ sideways, children }: { sideways: boolean; children: React.
         : <View>{children}</View>;
 }
 
-function extractRows<T>(payload: any): { rows: T[]; meta?: PaginationMeta } {
+// The paging the server sends with the rows (TableService::response) - snake_case, its page size as size
+type ServerMeta = {
+    total?: number;
+    page?: number;
+    size?: number | string;
+    perPage?: number;
+    total_pages?: number;
+};
+
+function extractRows<T>(payload: any): { rows: T[]; meta?: ServerMeta } {
     if (!payload) {
         return { rows: [] };
     }
@@ -201,7 +210,8 @@ export function DataTable<T>({
                 setMeta({
                     total: payload.meta?.total ?? 0,
                     page: payload.meta?.page ?? 1,
-                    perPage: payload.meta?.perPage ?? 0,
+                    // The server calls it size ('all' for everything on one page)
+                    perPage: payload.meta?.perPage ?? (Number(payload.meta?.size) || 0),
                     totalPages: payload.meta?.total_pages ?? undefined,
                 });
             } catch (err: any) {
@@ -309,14 +319,13 @@ export function DataTable<T>({
                             <View style={{ flex: 1 }}>
                                 {searchable ? (
                                     <FormInput
-                                        theme={theme}
                                         placeholder="Search..."
                                         value={searchInput}
                                         onChangeText={setSearchInput}
                                         hideDetails
                                         fontSize={18}
                                         style={[filterButton ? { borderTopRightRadius: 0, borderBottomRightRadius: 0 } : null]}
-                                        inputContainerStyle={{
+                                        containerStyle={{
                                             borderTopRightRadius: 0,
                                             borderBottomRightRadius: 0,
                                         }}
@@ -376,11 +385,13 @@ export function DataTable<T>({
                                         String(rowKey ? rowKey(item, index) : index)
                                     }
                                     scrollEnabled={false}
-                                    renderItem={({ item, index }) =>
-                                        renderRow
-                                            ? renderRow({ item, index, setRows })
-                                            : defaultRenderRow({ item, index })
-                                    } />
+                                    renderItem={({ item, index }) => (
+                                        <>
+                                            {renderRow
+                                                ? renderRow({ item, index, setRows })
+                                                : defaultRenderRow({ item, index })}
+                                        </>
+                                    )} />
                             )}
                         </View>
                     </RowsFrame>

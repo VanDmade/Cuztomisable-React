@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text } from 'react-native';
 
 import { useTheme } from '../../providers/ThemeProvider';
+import { imageDefault } from '../../theme/images';
 
 export const Loading: React.FC<{
     text?: string;
@@ -18,6 +19,10 @@ export const Loading: React.FC<{
 
     const rotateAnim = useRef(new Animated.Value(0)).current;
     const fadeAnim = useRef(new Animated.Value(1)).current;
+
+    const source = loadingImageSource ?? image.loading;
+    // The package's own cog is tinted the theme's colour; an app's own image (a picture, in colour) is shown as it is
+    const isCog = source === imageDefault.loading;
 
     useEffect(() => {
         const spin = Animated.loop(
@@ -65,12 +70,12 @@ export const Loading: React.FC<{
             ]}>
             {/* Without a source there'd be nothing to see - the theme's loading image is the default */}
             <Animated.Image
-                source={loadingImageSource ?? image.loading}
+                source={source}
                 style={[
                     localStyles.cog,
                     utils.mbsm,
                     {
-                        tintColor: color.secondary,
+                        tintColor: isCog ? color.secondary : undefined,
                         transform: [{ rotate: spinInterpolate }],
                     },
                 ]}

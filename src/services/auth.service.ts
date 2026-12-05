@@ -1,6 +1,7 @@
 // src/services/auth.service.ts
 import * as SecureStore from 'expo-secure-store';
 import { getApi as api } from '../api/api';
+import { refreshAccessToken } from '../api/interceptors';
 
 import { mapUserToUserDTO } from '../utils/formatters/user';
 
@@ -132,30 +133,15 @@ export async function finalizeMfa(token: string, code: string): Promise<Finalize
     };
 }
 
+// Renews the login now - the same renewal the API client does by itself when a request comes back 401
 export async function refresh(): Promise<RefreshResponse> {
-    const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN);
-    if (!refreshToken) {
-        throw new Error('No refresh token available');
-    }
-    const { data } = await api().post('/refresh', { refresh_token: refreshToken });
-    if (!data || typeof data !== 'object') {
-        throw new Error('Invalid response from server');
-    }
-    if (!data.access_token) {
-        throw new Error('Server did not return access token');
-    }
-    // Update stored access token
-    await SecureStore.setItemAsync(ACCESS_TOKEN, data.access_token);
-    if (data?.user) {
-        await SecureStore.setItemAsync(USER, JSON.stringify(mapUserToUserDTO(data.user)));
-    }
-    // If your backend sometimes rotates refresh tokens, capture that:
-    if (data.refresh_token) {
-        await SecureStore.setItemAsync(REFRESH_TOKEN, data.refresh_token);
+    const accessToken = await refreshAccessToken();
+    if (!accessToken) {
+        throw new Error("Couldn't reach the server to renew your login");
     }
     return {
-        accessToken: data.access_token,
-        refreshToken: data.refresh_token ?? refreshToken,
+        accessToken,
+        refreshToken: (await SecureStore.getItemAsync(REFRESH_TOKEN)) ?? '',
     };
 }
 

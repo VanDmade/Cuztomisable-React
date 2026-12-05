@@ -202,7 +202,7 @@ export function PillTableRow<T>({
                 {imageSrc && (
                     <Animated.View style={[pillImageStyles.container, { opacity: imageOpacity }]}>
                         {imageLoading && isUriImage && (
-                            <View style={[StyleSheet.absoluteFillObject, pillImageStyles.placeholder, { backgroundColor: theme.color.border }]}>
+                            <View style={[StyleSheet.absoluteFill, pillImageStyles.placeholder, { backgroundColor: theme.color.border }]}>
                                 <ActivityIndicator size="small" color={theme.color.muted} />
                             </View>
                         )}

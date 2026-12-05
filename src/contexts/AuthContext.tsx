@@ -16,6 +16,7 @@ import {
     type SendMfaCodeResponse,
     type VerifyMfaTokenResponse
 } from '../services/auth.service';
+import { onSessionExpired } from '../api/interceptors';
 import { get as getUserFromServer } from '../services/user.service';
 import { mapUserToUserDTO } from '../utils/formatters/user';
 
@@ -73,6 +74,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser(null);
         }
     }, []);
+
+    // Their login ran out and couldn't be renewed (api/interceptors.ts) - back to the login screen
+    useEffect(() => onSessionExpired(() => {
+        SecureStore.deleteItemAsync(USER_STORAGE_KEY).catch(() => undefined);
+        setSignedIn(false);
+        setUser(null);
+    }), []);
 
     // Restore tokens on app start
     useEffect(() => {

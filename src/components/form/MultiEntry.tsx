@@ -253,9 +253,10 @@ export const FormMultiEntry = <T extends MultiEntryItem>({
                     keyExtractor={(item, index) => String(item.id ?? index)}
                     onDragEnd={({ data }) => setValue(data)}
                     scrollEnabled={false}
-                    renderItem={({ item, index, drag, isActive }: RenderItemParams<T>) => (
+                    // The list library gives getIndex(), not index - an index read straight off it was always undefined
+                    renderItem={({ item, getIndex, drag, isActive }: RenderItemParams<T>) => (
                         <ScaleDecorator>
-                            {renderItem(item, index, drag, isActive)}
+                            {renderItem(item, getIndex() ?? 0, drag, isActive)}
                         </ScaleDecorator>
                     )} />
             ) : (

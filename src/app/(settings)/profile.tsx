@@ -67,7 +67,6 @@ export default function ProfileScreen({ defaultImageSource, children }: { defaul
                 <View style={[theme.styles.container, theme.styles.background, theme.utils.pxmd]}>
                     <View style={[theme.styles.alignSelfCenter, theme.utils.mblg]}>
                         <ImageUploader
-                            theme={theme}
                             value={image}
                             onChange={handleImageChange}
                             size={128}

@@ -2,6 +2,10 @@
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
+import { getConfig } from '../providers/ConfigProvider';
+import { clientHeaders } from './headers';
+import { noteServerDate } from './serverClock';
+
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 
@@ -13,41 +17,73 @@ async function getRefreshToken(): Promise<string | null> {
   return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
 }
 
-// If you support refresh tokens, add helpers:
-async function refreshAccessToken(): Promise<string | null> {
+// The login ran out and couldn't be renewed - the app signs them out (AuthProvider listens)
+const sessionExpiredListeners = new Set<() => void>();
+
+export function onSessionExpired(listener: () => void): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+// The renewal itself is turned away (the renew token's expired, revoked or unknown) - not just offline
+class RenewalRefused extends Error {}
+
+// How long renewing the login may take - it has no other timeout, and every request waits on it
+const REFRESH_TIMEOUT_MS = 15_000;
+
+/**
+ * Swaps the renew token for a new login (POST refresh/token - the server's UserController::refreshToken), at the same
+ * address as every other request. Null when it can't be reached (offline - try again later); throws RenewalRefused
+ * when the server says no, so the saved tokens are cleared and they're signed out.
+ */
+export async function refreshAccessToken(): Promise<string | null> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) {
+    throw new RenewalRefused('No refresh token');
+  }
+  const base = String(getConfig().baseUrl ?? '').replace(/\/+$/, '');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(`${base}/refresh/token`, {
+      method: 'POST',
+      headers: { ...clientHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: refreshToken }),
+      signal: controller.signal,
+    });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (res.status === 401 || res.status === 403 || res.status === 404 || res.status === 422) {
+    throw new RenewalRefused(`Renewal refused (${res.status})`);
+  }
+  if (!res.ok) {
     return null;
   }
-  const res = await fetch(
-    `${process.env.EXPO_PUBLIC_API_BASE_URL ?? ''}/auth/refresh`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({ refresh_token: refreshToken }),
-    },
-  );
 
-  if (!res.ok) {
-      return null;
-  }
-
-  const json = await res.json();
-
-  // Adjust these property names to match your backend response
-  const newAccess = json?.access_token ?? json?.token ?? null;
+  const json = await res.json().catch(() => null);
+  const newAccess = json?.access_token ?? null;
   const newRefresh = json?.refresh_token ?? null;
-
   if (newAccess) {
     await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, newAccess);
   }
   if (newRefresh) {
     await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, newRefresh);
   }
-
   return newAccess;
+}
+
+// Their login's gone for good - its tokens cleared, and the app told to sign them out
+async function expireSession() {
+  await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY).catch(() => undefined);
+  await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY).catch(() => undefined);
+  sessionExpiredListeners.forEach((listener) => listener());
 }
 
 /** ————— Small request-id helper (useful in logs) ————— */
@@ -55,13 +91,38 @@ function randomId(len = 8) {
   return Math.random().toString(36).slice(2, 2 + len);
 }
 
+/** ————— Idempotency keys ————— */
+// Every write carries an Idempotency-Key - the same one on its retries (it's set once, on the request's own config), so
+// a server using the idempotent middleware (backend Middleware\Idempotent) does it only once even when a reply was lost
+const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+const WRITE_METHODS = ['post', 'put', 'patch', 'delete'];
+
+function idempotencyKey(): string {
+  // A random v4-style id - crypto.randomUUID isn't on every React Native engine
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const random = (Math.random() * 16) | 0;
+    return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16);
+  });
+}
+
+function isWrite(config: AxiosRequestConfig | undefined): boolean {
+  return WRITE_METHODS.includes(String(config?.method ?? 'get').toLowerCase());
+}
+
 /** ————— Transient retry policy ————— */
+// Only what's safe to send again: a read, or a write carrying its Idempotency-Key
+function safeToRetry(config: AxiosRequestConfig | undefined): boolean {
+  return !isWrite(config) || !!(config?.headers as any)?.[IDEMPOTENCY_HEADER];
+}
+
 async function retryIfTransient(error: AxiosError, attempt: number, max = 2) {
   const status = error.response?.status;
   const isNetwork = !error.response && !!error.message;
   const is5xx = typeof status === 'number' && status >= 500 && status < 600;
+  // Still being worked on (the idempotent middleware's 409) - worth one more look in a moment
+  const inProgress = status === 409 && !!error.response?.headers?.['retry-after'];
 
-  if ((isNetwork || is5xx) && attempt < max) {
+  if ((isNetwork || is5xx || inProgress) && attempt < max && safeToRetry(error.config)) {
     const wait = 300 * Math.pow(2, attempt); // 300ms, 600ms
     await new Promise((r) => setTimeout(r, wait));
     return true;
@@ -119,6 +180,13 @@ export function attachInterceptors(api: AxiosInstance) {
     async (config: InternalAxiosRequestConfig) => {
       if (!config.headers) config.headers = {} as any;
       (config.headers as any)['X-REQUEST-ID'] = randomId();
+      // The phone's own time - the server works out how far off its clock is (serverClock.ts)
+      (config.headers as any)['X-Client-Time'] = new Date().toISOString();
+      // A write's key - only the first time, so its retries send the same one
+      if (isWrite(config) && !(config.headers as any)[IDEMPOTENCY_HEADER]) {
+        (config.headers as any)[IDEMPOTENCY_HEADER] = idempotencyKey();
+      }
+      (config as any).__sentAt = Date.now();
 
       const token = await getAccessToken();
       if (token) {
@@ -136,7 +204,10 @@ export function attachInterceptors(api: AxiosInstance) {
   );
 
   api.interceptors.response.use(
-    (response: AxiosResponse) => response,
+    (response: AxiosResponse) => {
+      noteServerDate(response.headers?.date, (response.config as any).__sentAt ?? Date.now(), Date.now());
+      return response;
+    },
     async (error: AxiosError) => {
       const original = error.config as AxiosRequestConfig & {
         __attempt?: number;
@@ -152,7 +223,9 @@ export function attachInterceptors(api: AxiosInstance) {
 
       const status = error.response?.status;
 
-      if (status === 401 && !original?.__isRetry401) {
+      // Not the login and signup calls themselves - a 401 there is a wrong password, not an expired login
+      const signingIn = /^\/?(login|register|refresh)(\/|$)/.test(String(original?.url ?? ''));
+      if (status === 401 && !original?.__isRetry401 && !signingIn) {
         if (isRefreshing) {
           return new Promise((resolve) => {
             enqueue((newToken) => {
@@ -176,8 +249,11 @@ export function attachInterceptors(api: AxiosInstance) {
             (original as any).__isRetry401 = true;
             return api.request(original);
           }
-        } catch {
+        } catch (refusal) {
           flushQueue(null);
+          if (refusal instanceof RenewalRefused) {
+            await expireSession();
+          }
         } finally {
           isRefreshing = false;
         }

@@ -8,6 +8,7 @@ import { useNavigateTo } from '../../hooks/useNavigateTo';
 import { useNavigationHistory } from '../../hooks/useNavigationHistory';
 import { useConfig } from '../../providers/ConfigProvider';
 import { useTheme } from '../../providers/ThemeProvider';
+import { imageDefault } from '../../theme/images';
 
 type HeaderAction = {
 	icon?: any;                // local image
@@ -176,7 +177,9 @@ export const Header: React.FC<Props> = ({
 									{
 										borderColor: theme.color.primary,
 										borderWidth: action.uri ? 1 : 0,
-										tintColor: action.uri ? undefined : theme.color.secondary,
+										// An app's own default picture (not the package's outline) is in colour - left as it is
+										tintColor: action.uri || (action.icon === theme.image.profile && theme.image.profile !== imageDefault.profile) ?
+											undefined : theme.color.secondary,
 									},
 								]}
 								resizeMode="cover"

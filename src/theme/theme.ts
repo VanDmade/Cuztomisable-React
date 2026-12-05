@@ -1,3 +1,4 @@
+/// <reference path="../lodash-merge.d.ts" />
 import merge from 'lodash.merge';
 import { StyleSheet } from 'react-native';
 import { color, Color, ThemeMode } from './colors';
@@ -63,7 +64,6 @@ export const createTheme = (
         },
         buttonText: {
             color: colors.background,
-            // @ts-expect-error
             fontWeight: typography.weights.bold,
             fontSize: typography.sizes.sm,
         },
@@ -83,7 +83,7 @@ export const createTheme = (
             color: colors.text,
         },
         backdropHitbox: {
-            ...StyleSheet.absoluteFillObject,
+            ...StyleSheet.absoluteFill,
         },
         background: {
             backgroundColor: colors.background,
