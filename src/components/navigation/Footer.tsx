@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useRef } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNavigateTo } from '../../hooks/useNavigateTo';
@@ -16,6 +16,8 @@ export type FooterNavItem = {
 	route: string;
 	icon: IconName;
 	position?: 'left' | 'right';
+	// A count over the icon (unread messages...) - nothing for 0
+	badge?: number;
 };
 
 type Props = {
@@ -129,10 +131,32 @@ export const Footer: React.FC<Props> = ({
 						borderBottomRightRadius: 2,
 					}} />
 				)}
-				<MaterialCommunityIcons
-					name={item.icon}
-					size={24}
-					color={isActive ? activeColor ?? theme.color.secondary : theme.color.text} />
+				<View>
+					<MaterialCommunityIcons
+						name={item.icon}
+						size={24}
+						color={isActive ? activeColor ?? theme.color.secondary : theme.color.text} />
+					{!!item.badge && item.badge > 0 && (
+						<View
+							accessibilityLabel={`${item.badge} new`}
+							style={{
+								position: 'absolute',
+								top: -6,
+								left: 14,
+								minWidth: 18,
+								height: 18,
+								borderRadius: 9,
+								paddingHorizontal: 4,
+								alignItems: 'center',
+								justifyContent: 'center',
+								backgroundColor: theme.color.danger,
+							}}>
+							<Text style={{ color: '#fff', fontSize: 11, lineHeight: 14, fontWeight: '700' }}>
+								{item.badge > 99 ? '99+' : item.badge}
+							</Text>
+						</View>
+					)}
+				</View>
 			</TouchableOpacity>
 		);
 	};

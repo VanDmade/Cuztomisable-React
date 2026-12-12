@@ -65,6 +65,12 @@ type DataTableProps<T> = {
         setRows: React.Dispatch<React.SetStateAction<T[]>>;
     }) => React.ReactNode;
     filterRows?: (rows: T[]) => T[];
+    // Change it to load the rows again where they are - the same page, search, size and filters, quietly (the rows
+    // stay up while it loads, so a screen scrolled down the list stays put). Rebuilding the table (a new key) starts
+    // it over from the top instead.
+    refreshKey?: number | string;
+    // Called each time a load finishes (rows or an error) - a screen can hold its own loader until the first one
+    onLoaded?: () => void;
 };
 
 const DEFAULT_PAGE_SIZES = [10, 25, 50];
@@ -127,6 +133,8 @@ export function DataTable<T>({
     renderLoading,
     renderRow,
     filterRows,
+    refreshKey,
+    onLoaded,
 }: DataTableProps<T>) {
     const theme = useTheme();
     const { height: windowHeight } = useWindowDimensions();
@@ -148,6 +156,8 @@ export function DataTable<T>({
     });
     const [meta, setMeta] = useState<PaginationMeta | null>(null);
     const [pageInput, setPageInput] = useState(String(page));
+    // The params the rows on show were loaded with - loading the same again (refreshKey) is quiet
+    const loadedParams = React.useRef<Record<string, any> | null>(null);
 
     useEffect(() => {
         const id = setTimeout(() => setSearchTerm(searchInput.trim()), 350);
@@ -196,16 +206,20 @@ export function DataTable<T>({
             return;
         }
         let active = true;
+        const quiet = loadedParams.current === params;
         const load = async () => {
             const startTime = Date.now();
             try {
-                setLoading(true);
+                if (!quiet) {
+                    setLoading(true);
+                }
                 setError(null);
                 const response = await api().get(url, { params });
                 const payload = extractRows<T>(response.data);
                 if (!active) {
                     return;
                 }
+                loadedParams.current = params;
                 setRows(payload.rows ?? []);
                 setMeta({
                     total: payload.meta?.total ?? 0,
@@ -230,6 +244,7 @@ export function DataTable<T>({
                     }
                     if (active) {
                         setLoading(false);
+                        onLoaded?.();
                     }
                 }
             }
@@ -238,7 +253,7 @@ export function DataTable<T>({
         return () => {
             active = false;
         };
-    }, [url, params]);
+    }, [url, params, refreshKey]);
 
     const displayRows = filterRows ? filterRows(rows) : rows;
     const total = meta?.total;
