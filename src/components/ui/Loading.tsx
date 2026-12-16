@@ -9,11 +9,13 @@ export const Loading: React.FC<{
     fadeOut?: boolean;
     loadingImageSource?: any;
     fullScreen?: boolean;
+    size?: number;
 }> = ({
     text,
     fadeOut = false,
     loadingImageSource,
     fullScreen = false,
+    size = 176,
 }) => {
     const { color, styles, utils, typography, image } = useTheme();
 
@@ -72,9 +74,10 @@ export const Loading: React.FC<{
             <Animated.Image
                 source={source}
                 style={[
-                    localStyles.cog,
                     utils.mbsm,
                     {
+                        width: size,
+                        height: size,
                         tintColor: isCog ? color.secondary : undefined,
                         transform: [{ rotate: spinInterpolate }],
                     },
@@ -90,10 +93,6 @@ export const Loading: React.FC<{
 };
 
 const localStyles = StyleSheet.create({
-    cog: {
-        width: 176,
-        height: 176,
-    },
     loadingOverlay: {
         ...StyleSheet.absoluteFill,
         zIndex: 999,

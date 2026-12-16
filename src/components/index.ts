@@ -5,6 +5,7 @@ export * from './list';
 export { Footer as BottomNav } from './navigation/Footer';
 export { Header as TopNav } from './navigation/Header';
 export { Slide as OnboardingSlide } from './onboarding/Slide';
+export { PushNotifications } from './PushNotifications';
 export * from './table';
 export * from './ui';
 export * from './ui/Button';

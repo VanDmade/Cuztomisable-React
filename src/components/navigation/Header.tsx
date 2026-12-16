@@ -86,7 +86,10 @@ export const Header: React.FC<Props> = ({
 
 	const actions = [...rightActions, ...defaultActions];
 
+	const Banner = config.headerBanner;
+
 	return (
+		<>
 		<View
 			style={[
 				theme.styles.container,
@@ -189,6 +192,9 @@ export const Header: React.FC<Props> = ({
 				})}
 			</View>
 		</View>
+		{/* The app's own, on every page (config.headerBanner) */}
+		{!!Banner && <Banner />}
+		</>
 	);
 };
 

@@ -124,6 +124,7 @@ const config = createConfig({
   locale: 'en-US',
   defaultTheme: 'dark',          // 'light' | 'dark'
   followSystemTheme: true,
+  headerBanner: MyBanner, // a component drawn under the top bar of every page - return null to show nothing
   supportEmail: 'help@myapp.com',
   privacyPolicyLastUpdated: '01/01/2026',
   baseUrl: 'https://api.myapp.com/api/',
@@ -424,6 +425,7 @@ Pre-built screens are exported from `@vandmade/cuztomisable/src/app/routes` and 
 | `AuthMfa` | `/(auth)/mfa` |
 | `SettingsAppearance` | `/(settings)/appearance` |
 | `SettingsPassword` | `/(settings)/password` |
+| `SettingsNotifications` | `/(settings)/notifications` - with `push.enabled` in the config. Set up with the backend package's `docs/14-push-notifications.md` |
 | `SettingsPrivacy` | `/(settings)/privacy` |
 | `SettingsAbout` | `/(settings)/about` |
 | `SettingsProfile` | `/(settings)/profile` |

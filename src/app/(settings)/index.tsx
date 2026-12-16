@@ -85,6 +85,9 @@ export default function SettingsScreen({ profileImageSource }: { profileImageSou
                         <ListItem key={item.href} title={item.title} subtitle={item.subtitle} onPress={() => navigateTo(item.href)} />
                     ))}
                     <ListItem title="Appearance" subtitle={theme.mode.charAt(0).toUpperCase() + theme.mode.slice(1)} onPress={() => navigateTo('/(settings)/appearance')} />
+                    {!!config.push?.enabled && (
+                        <ListItem title="Notifications" onPress={() => navigateTo('/(settings)/notifications')} />
+                    )}
                     {/* Only with somewhere to rate it (config.rateUrl) */}
                     {!!config.rateUrl && (
                         <ListItem title="Rate this App" onPress={() => Linking.openURL(config.rateUrl as string).catch(() => {})} />

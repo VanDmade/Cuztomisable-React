@@ -15,6 +15,7 @@ export { default as AuthRegister } from './(auth)/register';
 export { default as AuthReset } from './(auth)/reset';
 export { default as SettingsAbout } from './(settings)/about';
 export { default as SettingsAppearance } from './(settings)/appearance';
+export { default as SettingsNotifications } from './(settings)/notifications';
 export { default as SettingsPassword } from './(settings)/password';
 export { default as SettingsPrivacy } from './(settings)/privacy';
 export { default as SettingsProfile } from './(settings)/profile';

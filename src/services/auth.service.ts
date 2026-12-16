@@ -4,6 +4,7 @@ import { getApi as api } from '../api/api';
 import { refreshAccessToken } from '../api/interceptors';
 
 import { mapUserToUserDTO } from '../utils/formatters/user';
+import { removePushDevice } from './push.service';
 
 const ACCESS_TOKEN = 'access_token';
 const REFRESH_TOKEN = 'refresh_token';
@@ -146,6 +147,8 @@ export async function refresh(): Promise<RefreshResponse> {
 }
 
 export async function logout(): Promise<void> {
+    // While they're still signed in - whoever uses the phone next shouldn't get their notifications
+    await removePushDevice().catch(() => undefined);
     try {
         await api().post('/logout');
     } catch (error) {

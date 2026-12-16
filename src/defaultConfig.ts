@@ -1,5 +1,7 @@
 // cuztomisable/defaultConfig.ts
 // Application configuration and constants.
+import type { ComponentType } from 'react';
+
 export type ThemeMode = 'light' | 'dark';
 
 export const defaultConfig = {
@@ -19,6 +21,8 @@ export const defaultConfig = {
     homeRoute: '/(tabs)/home',
     // Extra rows an app adds to Settings > App, each opening one of its own screens,
     settingsItems: [] as { title: string; subtitle?: string; href: string }[],
+    // An app's own strip under the top bar of every page - something that needs them now. Draws nothing (null) when there isn't
+    headerBanner: null as ComponentType | null,
     followSystemTheme: true,
     passwordRequirements: {
         numbers: 1,
@@ -75,6 +79,11 @@ export const defaultConfig = {
             description: 'Every screen is designed to be responsive, intuitive, and lightning-fast — right out of the box.',
         },
     ],
+    // Push notifications - the app needs expo-notifications set up first (the backend package's
+    // docs/14-push-notifications.md). Adds Notifications to Settings, and registers phones once they're allowed
+    push: {
+        enabled: false,
+    },
     questionnaire: {
         followUps: {} as Record<string, { title: string; message?: string; confirmText?: string; cancelText?: string; route: string }>,
     },

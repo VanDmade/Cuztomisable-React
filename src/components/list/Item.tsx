@@ -7,13 +7,16 @@ import { useTheme } from '../../providers/ThemeProvider';
 
 type Props = {
     title: string;
-    subtitle?: string;
+    // Text, or Text elements to go inside it (a link)
+    subtitle?: React.ReactNode;
     onPress?: () => void;
     toggle?: boolean;
     onToggle?: (v: boolean) => void;
     danger?: boolean;
     endItem?: boolean;
     busy?: boolean;
+    // Can't be used for now - greyed out
+    disabled?: boolean;
 };
 
 export const ListItem: React.FC<Props> = ({
@@ -25,13 +28,14 @@ export const ListItem: React.FC<Props> = ({
     danger = false,
     endItem = false,
     busy = false,
+    disabled = false,
 }) => {
 const theme = useTheme();
 const isToggleItem = toggle !== undefined && onToggle !== undefined;
 
 return (
     <TouchableOpacity
-        disabled={isToggleItem || !onPress}
+        disabled={disabled || isToggleItem || !onPress}
         onPress={isToggleItem ? undefined : onPress}
         activeOpacity={0.7}
         style={[
@@ -43,7 +47,7 @@ return (
                 borderBottomColor: theme.color.border,
             },
         ]}>
-        <View style={styles.leftSide}>
+        <View style={[styles.leftSide, disabled && { opacity: 0.5 }]}>
             <Text
                 style={[
                     styles.title,
@@ -61,7 +65,7 @@ return (
         ) : null}
         </View>
         {/* Removed invalid FormToggle without label prop */}
-            {isToggleItem && (<FormToggle label="" value={toggle} disabled={busy} onValueChange={onToggle} />)}
+            {isToggleItem && (<FormToggle label="" value={toggle} disabled={busy || disabled} onValueChange={onToggle} />)}
     </TouchableOpacity>
     );
 };
