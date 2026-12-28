@@ -109,22 +109,23 @@ export const Header: React.FC<Props> = ({
 			<View style={[theme.styles.row, theme.styles.alignCenter, { flex: 1, marginRight: 8 }]}>
 				{leftContent ? leftContent() : (
 					<>
-						<TouchableOpacity onPress={goToHome} activeOpacity={0.8}>
-							{logo && (
-								<Image
-									source={logoSource ?? theme.image.logo}
-									style={logoSize ?? styles.item}
-									resizeMode="contain"
-								/>
-							)}
-						</TouchableOpacity>
-
 						<TouchableOpacity onPress={goBack} activeOpacity={0.8}>
 							{back && (
 								<Image
 									source={theme.image.back}
 									style={[styles.item, { tintColor: theme.color.secondary }]}
 									resizeMode="cover"
+								/>
+							)}
+						</TouchableOpacity>
+
+						{/* After the back button, when there's both */}
+						<TouchableOpacity onPress={goToHome} activeOpacity={0.8} style={back && logo ? theme.utils.plsm : null}>
+							{logo && (
+								<Image
+									source={logoSource ?? theme.image.logo}
+									style={logoSize ?? styles.item}
+									resizeMode="contain"
 								/>
 							)}
 						</TouchableOpacity>

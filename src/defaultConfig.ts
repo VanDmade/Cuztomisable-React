@@ -21,6 +21,8 @@ export const defaultConfig = {
     homeRoute: '/(tabs)/home',
     // Extra rows an app adds to Settings > App, each opening one of its own screens,
     settingsItems: [] as { title: string; subtitle?: string; href: string }[],
+    // The same, at the end of Settings > My Account
+    accountItems: [] as { title: string; subtitle?: string; href: string }[],
     // An app's own strip under the top bar of every page - something that needs them now. Draws nothing (null) when there isn't
     headerBanner: null as ComponentType | null,
     followSystemTheme: true,

@@ -162,7 +162,8 @@ function normalizeError(err: AxiosError): NormalizedError {
     return {
       code: 'VALIDATION',
       status,
-      message: 'Validation failed',
+      // Turned down for a reason of its own, rather than by a field
+      message: data?.errors ? 'Validation failed' : (data?.message ?? 'Validation failed'),
       details: data?.errors,
     };
   }

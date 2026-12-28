@@ -79,6 +79,9 @@ export default function SettingsScreen({ profileImageSource }: { profileImageSou
                         toggle={twoFactor}
                         onToggle={handleTwoFactor}
                         busy={busy} />
+                    {(config.accountItems ?? []).map((item: { title: string; subtitle?: string; href: string }) => (
+                        <ListItem key={item.href} title={item.title} subtitle={item.subtitle} onPress={() => navigateTo(item.href)} />
+                    ))}
 
                     <ListTitle title="App"></ListTitle>
                     {(config.settingsItems ?? []).map((item: { title: string; subtitle?: string; href: string }) => (
