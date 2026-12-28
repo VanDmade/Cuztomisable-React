@@ -54,7 +54,9 @@ export default function SettingsScreen({ profileImageSource }: { profileImageSou
         });
     };
 
-    const joinDate = '12/25/2025';
+    // Their own name (the real one - it's their settings), and when they signed up
+    const name = user?.name || user?.username || '';
+    const joinDate = user?.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' }) : null;
 
     return (
         <FormScreen paddingTop="{0}">
@@ -66,8 +68,8 @@ export default function SettingsScreen({ profileImageSource }: { profileImageSou
                             style={[styles.image, {borderColor: theme.color.primary}]}
                             resizeMode="contain" />
                         <View style={[styles.headerTextWrapper]}>
-                            <Text style={[styles.name, { color: theme.color.text }]}>Michael VanDerwerker</Text>
-                            <Text style={[styles.description, { color: theme.color.text }]}>Join Date: {joinDate}</Text>
+                            <Text style={[styles.name, { color: theme.color.text }]}>{name}</Text>
+                            {!!joinDate && <Text style={[styles.description, { color: theme.color.text }]}>Join Date: {joinDate}</Text>}
                         </View>
                     </View>
                     <ListTitle title="My Account"></ListTitle>
