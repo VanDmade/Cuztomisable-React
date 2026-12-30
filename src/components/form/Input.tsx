@@ -1,7 +1,9 @@
 // src/components/form/Input.tsx
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useMemo, useRef } from 'react';
 import {
     Animated,
+    Pressable,
     StyleProp,
     Text,
     TextInput,
@@ -12,6 +14,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../../providers/ThemeProvider';
 import { Theme } from '../../theme/theme';
+import { alertDialog } from '../ui/confirmDialog';
 import { makeFormStyles } from './styles';
 
 type FormInputProps = {
@@ -26,6 +29,8 @@ type FormInputProps = {
     onClearError?: () => void;
     containerStyle?: StyleProp<ViewStyle>;
     inputStyle?: StyleProp<TextStyle>;
+    // What the field is for - a ? at the far right of the box opens it (titled with the label)
+    help?: string;
 } & TextInputProps;
 
 export const FormInput: React.FC<FormInputProps> = ({
@@ -41,6 +46,7 @@ export const FormInput: React.FC<FormInputProps> = ({
     style,
     containerStyle,
     inputStyle,
+    help,
     ...inputProps
 }) => {
     const activeTheme = theme ?? useTheme();
@@ -66,6 +72,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         <View style={[formStyles.wrapper, containerStyle]}>
             {label && <Text style={formStyles.label}>{label}</Text>}
 
+            <View>
             <TextInput
                 {...inputProps}
                 autoCapitalize={capitalOnly ? 'characters' : 'none'}
@@ -77,10 +84,22 @@ export const FormInput: React.FC<FormInputProps> = ({
                     fontSize ? { fontSize } : null,
                     style,
                     inputStyle,
+                    help ? { paddingRight: 44 } : null,
                 ]}
                 placeholderTextColor={activeTheme.color.muted}
                 onChangeText={handleChangeText}
             />
+            {!!help && (
+                <Pressable
+                    onPress={() => alertDialog({ title: label, message: help, buttonText: 'Got It' })}
+                    accessibilityRole="button"
+                    accessibilityLabel={label ? `What is ${label}?` : 'What is this?'}
+                    hitSlop={8}
+                    style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 44, alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="help-circle-outline" size={22} color={activeTheme.color.muted} />
+                </Pressable>
+            )}
+            </View>
 
             {!hideDetails && (
                 <Animated.View style={[formStyles.errorContainer, { opacity: fadeAnim }]}>

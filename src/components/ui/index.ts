@@ -8,3 +8,5 @@ export { GrowIn } from './GrowIn';
 export { KeyboardArea } from './KeyboardArea';
 export { ModalTitle } from './ModalTitle';
 export { StaggerIn } from './StaggerIn';
+export { MenuButton } from './MenuButton';
+export type { MenuItem } from './MenuButton';

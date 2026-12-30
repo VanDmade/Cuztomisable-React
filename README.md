@@ -23,6 +23,7 @@ A React Native / Expo framework for mobile apps. Provides plug-and-play authenti
 - [Services](#services)
 - [Screens & Routes](#screens--routes)
 - [Image Setup](#image-setup)
+- [Planned: Subscriptions (RevenueCat)](#planned-subscriptions-revenuecat)
 - [License](#license)
 
 ---
@@ -452,6 +453,26 @@ export const images = {
 ```
 
 Keep this file at the project root — not inside `app/` — so relative imports resolve correctly. Never use dynamic `require` paths; Metro resolves image references at build time.
+
+---
+
+## Planned: Subscriptions (RevenueCat)
+
+Not built yet. Paid plans will live in this package, so every app built on it can sell a subscription the same way.
+
+**Why the stores, not our own card payments.** Anything that unlocks features inside an app has to be sold through Apple's and Google's in-app purchases. They take the payment, so card details never reach the app or its server, and there's no PCI compliance to handle.
+
+**Why RevenueCat.** It sits between the app and both stores. One setup covers Apple and Google, and it tracks receipts, renewals, cancellations and refunds. It's free at small revenue.
+
+**What it will add:**
+
+- `react-native-purchases`, RevenueCat's React Native library. It works in Expo development and EAS builds, not Expo Go.
+- A provider set up from config, with the RevenueCat keys and the plans (entitlements) the app sells. It logs in with the signed-in user's id, so a purchase belongs to that account.
+- A hook to check what the user has, such as `useSubscription()` returning `{ active, plan, expiresAt }`.
+- A ready-made paywall screen listing the plans, plus Restore Purchases, which both stores require.
+- A Manage Subscription link in Settings that opens the store's own page.
+- On the Laravel side (`vandmade/cuztomisable`): a webhook route for RevenueCat's events. It turns the user's paid plan on or off, so the server never relies on the app's word alone.
+- Testing uses the stores' sandbox accounts on internal testing, so no real money changes hands.
 
 ---
 

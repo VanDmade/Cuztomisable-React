@@ -15,6 +15,7 @@ export { FormRadio } from './Radio';
 export { FormRange } from './Range';
 export { FormSaveBar } from './SaveBar';
 export { FormSlider } from './Slider';
+export { FormStepper } from './Stepper';
 export { FormScreen, useFormScroll } from './Screen';
 export * from './styles';
 export { FormTabs } from './Tabs';
