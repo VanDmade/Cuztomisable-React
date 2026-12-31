@@ -9,7 +9,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '../../providers/ThemeProvider';
 import { Theme } from '../../theme/theme';
-import { alertDialog } from '../ui/confirmDialog';
+import { HelpButton } from './HelpButton';
 import { FIELD_HEIGHT, makeFormStyles } from './styles';
 
 type FormStepperProps = {
@@ -136,15 +136,7 @@ export const FormStepper: React.FC<FormStepperProps> = ({
             {(!!label || !!help) && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
                     <Text style={[formStyles.label, { marginBottom: 0, flex: 1 }]}>{label}</Text>
-                    {!!help && (
-                        <Pressable
-                            onPress={() => alertDialog({ title: label, message: help, buttonText: 'Got It' })}
-                            accessibilityRole="button"
-                            accessibilityLabel={label ? `What is ${label}?` : 'What is this?'}
-                            hitSlop={10}>
-                            <Ionicons name="help-circle-outline" size={20} color={color.muted} />
-                        </Pressable>
-                    )}
+                    {!!help && <HelpButton title={label} help={help} />}
                 </View>
             )}
 

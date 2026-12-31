@@ -7,10 +7,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PanResponder, type StyleProp, Text, type TextStyle, View } from 'react-native';
 
 import { useTheme } from '../../providers/ThemeProvider';
+import { HelpButton } from './HelpButton';
 import { makeFormStyles } from './styles';
 
 type FormSliderProps = {
     label: string;
+    // What it means, behind a ? just after the label
+    help?: string;
     value: number;
     onChange: (next: number) => void;
     min: number;
@@ -35,6 +38,7 @@ const TRACK = 6;
 
 export const FormSlider: React.FC<FormSliderProps> = ({
     label,
+    help,
     value,
     onChange,
     min,
@@ -110,7 +114,10 @@ export const FormSlider: React.FC<FormSliderProps> = ({
     return (
         <View style={formStyles.wrapper}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                <Text style={[formStyles.label, labelStyle]}>{label}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={[formStyles.label, labelStyle]}>{label}</Text>
+                    {!!help && <HelpButton title={label} help={help} size={18} />}
+                </View>
                 {!valueBeside && <Text style={[{ fontSize: 14, fontWeight: '700', color: theme.color.primary }, valueStyle]}>{format(live)}</Text>}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

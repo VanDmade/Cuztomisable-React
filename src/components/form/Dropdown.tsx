@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../providers/ThemeProvider';
 import { Theme } from '../../theme/theme';
+import { HelpButton } from './HelpButton';
 import { FIELD_HEIGHT, makeFormStyles } from './styles';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -40,6 +41,8 @@ export type DropdownHandle = {
 
 type DropdownProps<T = any> = {
     theme?: Theme;
+    // What it means, behind a ? at the far right of the label
+    help?: string;
     label?: string;
     value?: T;
     onSelect: (val: T) => void;
@@ -60,6 +63,7 @@ export const Dropdown = forwardRef(function DropdownInner<T = any>(
     {
         theme,
         label,
+        help,
         value,
         onSelect,
         options,
@@ -130,11 +134,16 @@ export const Dropdown = forwardRef(function DropdownInner<T = any>(
 
     return (
         <View style={[formStyles.wrapper, wrapperStyle]}>
-            {label && (
+            {label && (help ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+                    <Text style={[formStyles.label, { marginBottom: 0, flex: 1 }]}>{label}</Text>
+                    <HelpButton title={label} help={help} />
+                </View>
+            ) : (
                 <Text style={formStyles.label}>
                     {label}
                 </Text>
-            )}
+            ))}
             {showField ? (
                 <TouchableOpacity
                     style={[
