@@ -22,6 +22,12 @@ type FormSliderProps = {
     disabled?: boolean;
     // The label in the screen's own style, to match the headings around it
     labelStyle?: StyleProp<TextStyle>;
+    // The value to the right of the track, in the text colour, instead of beside the label in the primary colour
+    valueBeside?: boolean;
+    // The value's own style, over the primary-coloured one
+    valueStyle?: StyleProp<TextStyle>;
+    // What the two ends mean, under each end of the track - ['Lowest', 'Highest']
+    ends?: [string, string];
 };
 
 const THUMB = 26;
@@ -38,6 +44,9 @@ export const FormSlider: React.FC<FormSliderProps> = ({
     error,
     disabled = false,
     labelStyle,
+    valueBeside = false,
+    ends,
+    valueStyle,
 }) => {
     const theme = useTheme();
     const formStyles = React.useMemo(() => makeFormStyles(theme), [theme]);
@@ -102,8 +111,9 @@ export const FormSlider: React.FC<FormSliderProps> = ({
         <View style={formStyles.wrapper}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
                 <Text style={[formStyles.label, labelStyle]}>{label}</Text>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.color.primary }}>{format(live)}</Text>
+                {!valueBeside && <Text style={[{ fontSize: 14, fontWeight: '700', color: theme.color.primary }, valueStyle]}>{format(live)}</Text>}
             </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View
                 {...responder.panHandlers}
                 accessible
@@ -116,7 +126,7 @@ export const FormSlider: React.FC<FormSliderProps> = ({
                     setLive(next);
                     onChange(next);
                 }}
-                style={{ height: THUMB + 12, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
+                style={{ flex: 1, height: THUMB + 12, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
                 {/* The track, filled up to the thumb */}
                 <View
                     ref={trackRef}
@@ -144,9 +154,24 @@ export const FormSlider: React.FC<FormSliderProps> = ({
                         elevation: 2,
                     }} />
             </View>
-            <View style={formStyles.errorContainer}>
-                {hasError && <Text style={formStyles.error}>{errorText}</Text>}
+            {valueBeside && (
+                <Text style={[{ marginLeft: theme.spacing.md, minWidth: 44, textAlign: 'right', fontSize: 16, fontWeight: '700', color: theme.color.text }, valueStyle]}>
+                    {format(live)}
+                </Text>
+            )}
             </View>
+            {!!ends && (
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -4, marginRight: valueBeside ? 44 + theme.spacing.md : 0 }}>
+                    <Text style={[formStyles.helper, { marginTop: 0 }]}>{ends[0]}</Text>
+                    <Text style={[formStyles.helper, { marginTop: 0 }]}>{ends[1]}</Text>
+                </View>
+            )}
+            {/* The ends take the room an empty error line would - so there's no extra gap under them */}
+            {(!ends || hasError) && (
+                <View style={formStyles.errorContainer}>
+                    {hasError && <Text style={formStyles.error}>{errorText}</Text>}
+                </View>
+            )}
         </View>
     );
 };
